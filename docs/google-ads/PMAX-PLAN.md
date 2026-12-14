@@ -49,25 +49,40 @@ The levers that do work, and are policy-safe:
 
 ## 3. Campaign structure
 
-Run **two PMax campaigns**. The audiences behave differently: overseas planners book weeks ahead, while tourists already in Dubai book for today or tomorrow. If your budget is tight, launch **Campaign B first**, because it has the highest intent and is closest to what already works for you.
+### Launch now: one campaign, Dubai only, $20/day
 
-### Campaign A: "PMax | Trip Planners | US-EU"
-- **Locations:** United States, United Kingdom, Ireland, Germany, France, Netherlands, Belgium, Luxembourg, Switzerland, Austria, Italy, Spain, Portugal, Denmark, Sweden, Norway, Finland, Poland. Canada and Australia are optional later. Western Europe is Dubai's largest source region, with 4.1 M visitors (21%) in 2025.
-- **Location option: Presence** (people in or regularly in your targeted locations). This is critical.
-- **Languages:** English, German, French, Italian, Spanish, Dutch, Swedish, Danish, Norwegian, Polish. Since late September 2026 Google detects the user's language automatically on Search inventory, but this setting still applies to YouTube, Display and Discover/Gmail. Ads stay in English. In phase 2, add a German and a French asset group.
-- **Budget split:** about 40% of the PMax budget.
+**"PMax | Dubai Hotel Zones"**
 
-### Campaign B: "PMax | In-Dubai Tourists | Hotel Zones"
-- **Locations:** radius pins, *not* the whole emirate. Drop pins on Palm Jumeirah (4 km), Dubai Marina / JBR / Bluewaters (3 km), Downtown Dubai / Business Bay (3 km), Jumeirah Beach Road / Umm Suqeim / Burj Al Arab (3 km) and City Walk / La Mer (2 km). These are the high-end hotel clusters. Leave out areas dominated by budget hotels and residents.
-- **Location option: Presence.**
-- **Languages:** same as Campaign A.
-- **Budget split:** about 60%. Expect lower cost per lead and a mix of affluent residents and tourists.
+| Setting | Value |
+|---|---|
+| Locations | Radius pins, *not* all of Dubai: Palm Jumeirah (4 km), Dubai Marina / JBR / Bluewaters (3 km), Downtown Dubai / Business Bay (3 km), Jumeirah Beach Road / Umm Suqeim / Burj Al Arab (3 km), City Walk / La Mer (2 km). These are the high-end hotel clusters. They still include some residents, but far fewer budget travellers than the whole city. |
+| Location option | **Presence** (people in or regularly in your targeted locations) |
+| Languages | English, German, French, Italian, Spanish, Dutch. This still applies to YouTube, Display and Discover/Gmail; ads stay in English. |
+| Budget | **$20/day** |
+| Asset groups | **Two only:** *AG1 Private & VIP* and *AG2 Sunset Evening* (section 8). Keep *AG3 Overnight & Morning* for later. On a small budget, fewer asset groups means each one gets enough data to learn. |
+| Final URLs | Already set to `?pkg=…&m=intl`, which hides the budget packages and shows US$ prices |
 
-### Settings for both campaigns
+**Is $20/day enough?** It's on the low side for PMax but workable. Plan around:
+- **Target cost per lead:** a common rule of thumb is a daily budget of at least 3 × your target cost per lead, so $20/day suits a target of about $7 or less. That fits the ~$10 guardrail in your Search plan.
+- **Learning:** expect slower learning. Reaching ~30 leads can take 3–6 weeks.
+- **Edits:** don't change anything for the first 14 days, and judge results after 4–6 weeks, not days.
+- **Spread:** PMax will spend part of the budget on YouTube, Display and Maps, not just Search. Check the **channel performance report** every two weeks. Uploading your own videos (section 4) stops Google from making low-quality auto-generated ones.
+
+**Your existing Search campaign:** it keeps running on its own budget. When a search exactly matches one of your Search exact-match keywords, Search wins, so PMax mostly adds new reach rather than stealing your best traffic. The $20/day here is separate from the Search campaign's budget.
+
+### Later (when budget allows): "PMax | Trip Planners | US-EU"
+A second campaign for travellers still at home:
+- **Locations:** United States, United Kingdom, Ireland, Germany, France, Netherlands, Belgium, Luxembourg, Switzerland, Austria, Italy, Spain, Portugal, Denmark, Sweden, Norway, Finland and Poland.
+- **Location option:** Presence.
+- **Assets:** the same three asset groups.
+
+Add it only once the Dubai campaign is profitable, with its own budget of at least $15–20/day.
+
+### Campaign settings
 | Setting | Value | Why |
 |---|---|---|
 | Goal | Leads, using a **campaign-specific goal** with only *Safari LP – Lead Form* as Primary. WhatsApp click, Qualified Lead and Booking Confirmed stay Secondary at first. | Stops optimisation towards cheap WhatsApp taps |
-| Bidding | **Maximise conversion value** with no target for the first 2–4 weeks or ~30 leads, then add **tROAS** at 80–90% of observed ROAS | Leads already carry the estimated price, so value bidding favours Private (AED 500+) and VIP leads over AED 45 self-drive leads |
+| Bidding | **Maximise conversion value** with no target until you have ~30 leads (about 4–6 weeks at $20/day), then add **tROAS** at 80–90% of observed ROAS | Leads already carry the estimated price, so value bidding favours Private (AED 500+) and VIP leads over AED 45 self-drive leads |
 | Daily budget | At least **3 × your target cost per lead** per campaign | A common rule of thumb so PMax can exit learning |
 | Final URL expansion | **Off** | It's on by default and could send traffic to main-site pages such as `/basic-bus-package-safari-dubai/` that have no lead form tracking |
 | Automatically created assets | **Text: off** at launch. Use **Text guidelines** instead (below). | Protects premium positioning |
@@ -130,7 +145,7 @@ Your repo already has the plumbing for the strongest setup Google offers: real b
    - In Google Ads → **Data manager**, confirm that the two HTTPS connections (`/api/qualified.csv` → *Safari – Qualified Lead*, `/api/booked.csv` → *Safari – Booking Confirmed*) are **scheduled daily** and show successful imports.
    - Confirm **Enhanced conversions for leads** is on.
 2. **Weeks 1–4:** **Maximise conversion value** with no target, optimising to *Safari LP – Lead Form*. That conversion carries the package estimate, so Private and VIP leads count more. **Don't edit anything for 14 days.**
-3. **At ~30 leads in 30 days:** add **tROAS** at 80–90% of actual ROAS. Change it by 15–20% at a time at most, with 2+ weeks between changes.
+3. **At ~30 leads in 30 days** (at $20/day this may take 4–6 weeks; until then, stay on Maximise conversion value with no target): add **tROAS** at 80–90% of actual ROAS. Change it by 15–20% at a time at most, with 2+ weeks between changes.
 4. **When *Booking Confirmed* reaches ~15–30 a month across campaigns:**
    - Make **Booking Confirmed** the Primary goal for PMax and set the form lead to Secondary.
    - Google then bids for people who actually book and pay, with real AED values. This is the real long-term fix for lead quality.
@@ -273,7 +288,7 @@ Every line below has been checked against Google's character limits. A CSV versi
 | 4 | Insured, roll-caged 4x4s and DTCM-certified drivers. Safety first, fun all evening. | 83 |
 | 5 | Pick a date and get your price in minutes. | 42 |
 
-### AG3 – Overnight & Morning Adventure
+### AG3 – Overnight & Morning Adventure (add later)
 
 **Final URL:** `https://book.mavericksafariuae.com/?pkg=overnight&m=intl`  
 **Display paths:** `Desert-Safari` / `Overnight`  
