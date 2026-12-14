@@ -98,11 +98,13 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   const children = int(b.children, 0, 30);
   const pickup = str(b.pickup, 120);
   const addon = str(b.addon, 40);
+  const replyVia = ["whatsapp", "email", "call"].includes(str(b.reply_via, 10)) ? str(b.reply_via, 10) : "whatsapp";
   const leadId = str(b.lead_id, 64) || crypto.randomUUID();
   const a = (b.attribution && typeof b.attribution === "object" ? b.attribution : {}) as Record<string, unknown>;
 
   if (name.length < 2) return json({ ok: false, error: "Please enter your name." }, 400);
-  if (!/^\+\d{8,15}$/.test(phone)) return json({ ok: false, error: "Please enter a valid WhatsApp number." }, 400);
+  if (!/^\+\d{8,15}$/.test(phone)) return json({ ok: false, error: "Please enter a valid phone number." }, 400);
+  if (replyVia === "email" && !email) return json({ ok: false, error: "Please enter your email so we can reply there." }, 400);
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: "Please check your email address." }, 400);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ ok: false, error: "Please choose a date." }, 400);
   const pkg = PACKAGES[pkgId];
@@ -114,6 +116,8 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   const tags = ["website-lead", "landing-page", `pkg-${pkgId}`];
   if (gclid || a.gbraid || a.wbraid) tags.push("google-ads");
   if (a.fbclid) tags.push("meta-ads");
+  tags.push(`reply-${replyVia}`); // GHL workflows can route email/call leads away from the WhatsApp template
+  if (/[?&]m=intl(&|$)/.test(str(a.landing_page, 500) || str(b.page, 500))) tags.push("market-intl");
 
   const cf: { id: string; field_value: string | number }[] = [];
   const add = (id: string, v: string | number) => { if (v !== "" && v !== undefined && v !== null) cf.push({ id, field_value: v }); };
@@ -217,6 +221,7 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
     `Guests: ${adults} adults, ${children} children`,
     `Pickup: ${pickup || "-"}`,
     `Add-on: ${addon || "-"}`,
+    `Reply by: ${replyVia === "whatsapp" ? "WhatsApp" : replyVia === "email" ? `Email (${email})` : "Call / SMS"}`,
     `Estimated value: AED ${value}`,
     `Source: ${str(a.utm_source) || "-"} / ${str(a.utm_medium) || "-"} / ${str(a.utm_campaign) || "-"}`,
     `Google click ID: ${gclid || "-"}`,

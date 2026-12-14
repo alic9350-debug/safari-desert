@@ -1,5 +1,7 @@
 # Google Ads Search campaign — Maverick Safari UAE
 
+> **Update (Dec 2026):** to reach US and European travellers, Campaign B's locations below were narrowed to the US, the UK and Western/Northern Europe (India, Saudi Arabia, Kuwait, Qatar and Russia removed). Consider pausing the *Desert Safari Price – Budget* ad group and swapping Campaign A's whole-UAE target for the hotel-zone radius pins. The Performance Max plan and assets are in [`PMAX-PLAN.md`](PMAX-PLAN.md) and [`pmax-assets.csv`](pmax-assets.csv).
+
 Built for `book.mavericksafariuae.com`. Import files in this folder: `editor-keywords.csv`, `editor-ads.csv`, `editor-negatives.csv` (Google Ads Editor → Account → Import → From file). All headlines ≤30, descriptions ≤90, paths ≤15, assets within limits (validated).
 
 ## 1. Strategy in one paragraph
@@ -22,7 +24,7 @@ Rules: never use competitor brand names in ad text (trademark policy). Don't bid
 | Name | Maverick | Search | UAE In-Destination | Maverick | Search | Pre-Trip Source Markets |
 | Goal | Leads → **Submit lead form** (Safari LP – Lead Form) primary | same |
 | Networks | Search only. **Uncheck** Search Partners and Display | same |
-| Locations | United Arab Emirates | United Kingdom, India, Saudi Arabia, Germany, Russia, Kuwait, Qatar, France, Italy, USA |
+| Locations | United Arab Emirates | United States, United Kingdom, Ireland, Germany, France, Netherlands, Belgium, Luxembourg, Switzerland, Austria, Italy, Spain, Portugal, Denmark, Sweden, Norway, Finland, Poland |
 | Location option | **Presence**: people in or regularly in | **Presence**: people in or regularly in |
 | Languages | All languages (ads in English) | All languages |
 | Bidding | Maximize conversions (no target) → Target CPA after 30 conv. | Maximize clicks with max CPC $1.20 for 2–3 weeks → Maximize conversions |

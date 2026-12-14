@@ -15,6 +15,10 @@ export const SITE = {
   adsLeadLabel: "zYBICJyuyLYdEPSyuvcC",
   // Secondary conversion "Safari LP – WhatsApp / Call Click". Paste its label here to switch it on.
   adsClickLabel: "CsOrCL7QkbcdEPSyuvcC",
+  // Your real Google rating, shown in the hero and reviews section when filled in, e.g.
+  // { score: 4.9, count: 612, url: "https://g.page/r/..." }. Leave null to show "Loved by guests on Google".
+  // Never enter numbers that aren't on your Google Business Profile (Google Ads misrepresentation policy).
+  googleRating: null as null | { score: number; count: number; url?: string },
 };
 
 export type Pkg = {
@@ -168,7 +172,18 @@ export const COMPARE = [
   ["Confirmation", "Real person on WhatsApp in minutes", "Automated emails"],
 ];
 
-export const GUEST_PHOTOS = ["family", "sunset-jump", "group", "leap", "sit", "g1", "g2", "g3", "sand", "g6"];
+export const GUEST_PHOTOS: { img: string; alt: string }[] = [
+  { img: "family", alt: "Family jumping together on a desert dune" },
+  { img: "sunset-jump", alt: "Guests cheering at sunset on the red dunes" },
+  { img: "group", alt: "Group of friends posing in the Dubai desert at golden hour" },
+  { img: "leap", alt: "Guest leaping above a dune with 4x4s parked below" },
+  { img: "sit", alt: "Guest in a desert scarf sitting on the dunes at sunset" },
+  { img: "g1", alt: "Guest sandboarding down a red dune" },
+  { img: "g2", alt: "Two guests on a red quad bike in the desert" },
+  { img: "g3", alt: "Guest driving a dune buggy across the sand" },
+  { img: "sand", alt: "Guest throwing sand for a photo on the dunes" },
+  { img: "g6", alt: "Guest in a flowing red dress posing on the dunes" },
+];
 
 // Ad-group message match: /?pkg=<id> swaps the headline and preselects the package.
 export const HEADLINES: Record<string, { pre: string; hl: string; post?: string }> = {

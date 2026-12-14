@@ -2,16 +2,70 @@
 import { useEffect, useRef, useState } from "react";
 import { FORM_PACKAGE_OPTIONS, ADDONS, packageById } from "@/lib/site";
 import { pushDL, readAttribution } from "@/lib/tracking";
+import { BUDGET_IDS, isIntl } from "@/lib/market";
 import Icon from "@/components/Icon";
 import { asset, IS_PREVIEW } from "@/lib/asset";
 
+// UAE first, then the US/UK/European markets, then everyone else. The default is guessed per visitor (guessCC).
 const COUNTRY_CODES = [
-  ["+971", "🇦🇪 +971"], ["+91", "🇮🇳 +91"], ["+92", "🇵🇰 +92"], ["+44", "🇬🇧 +44"], ["+1", "🇺🇸 +1"],
-  ["+7", "🇷🇺 +7"], ["+49", "🇩🇪 +49"], ["+33", "🇫🇷 +33"], ["+39", "🇮🇹 +39"], ["+34", "🇪🇸 +34"],
-  ["+966", "🇸🇦 +966"], ["+974", "🇶🇦 +974"], ["+965", "🇰🇼 +965"], ["+968", "🇴🇲 +968"], ["+973", "🇧🇭 +973"],
-  ["+20", "🇪🇬 +20"], ["+86", "🇨🇳 +86"], ["+63", "🇵🇭 +63"], ["+880", "🇧🇩 +880"], ["+94", "🇱🇰 +94"],
-  ["+61", "🇦🇺 +61"], ["+48", "🇵🇱 +48"], ["+31", "🇳🇱 +31"], ["+90", "🇹🇷 +90"], ["+234", "🇳🇬 +234"],
+  ["+971", "🇦🇪 +971"], ["+44", "🇬🇧 +44"], ["+1", "🇺🇸 +1"], ["+49", "🇩🇪 +49"], ["+33", "🇫🇷 +33"],
+  ["+39", "🇮🇹 +39"], ["+34", "🇪🇸 +34"], ["+31", "🇳🇱 +31"], ["+32", "🇧🇪 +32"], ["+41", "🇨🇭 +41"],
+  ["+43", "🇦🇹 +43"], ["+353", "🇮🇪 +353"], ["+351", "🇵🇹 +351"], ["+46", "🇸🇪 +46"], ["+47", "🇳🇴 +47"],
+  ["+45", "🇩🇰 +45"], ["+358", "🇫🇮 +358"], ["+48", "🇵🇱 +48"], ["+420", "🇨🇿 +420"], ["+61", "🇦🇺 +61"],
+  ["+64", "🇳🇿 +64"], ["+7", "🇷🇺 +7"], ["+966", "🇸🇦 +966"], ["+974", "🇶🇦 +974"], ["+965", "🇰🇼 +965"],
+  ["+968", "🇴🇲 +968"], ["+973", "🇧🇭 +973"], ["+20", "🇪🇬 +20"], ["+90", "🇹🇷 +90"], ["+91", "🇮🇳 +91"],
+  ["+92", "🇵🇰 +92"], ["+880", "🇧🇩 +880"], ["+94", "🇱🇰 +94"], ["+63", "🇵🇭 +63"], ["+86", "🇨🇳 +86"],
+  ["+234", "🇳🇬 +234"],
 ];
+
+// Region (ISO country) -> dialling code, for the codes listed above.
+const REGION_CC: Record<string, string> = {
+  AE: "+971", GB: "+44", US: "+1", CA: "+1", DE: "+49", FR: "+33", IT: "+39", ES: "+34", NL: "+31", BE: "+32",
+  CH: "+41", AT: "+43", IE: "+353", PT: "+351", SE: "+46", NO: "+47", DK: "+45", FI: "+358", PL: "+48", CZ: "+420",
+  AU: "+61", NZ: "+64", RU: "+7", SA: "+966", QA: "+974", KW: "+965", OM: "+968", BH: "+973", EG: "+20", TR: "+90",
+  IN: "+91", PK: "+92", BD: "+880", LK: "+94", PH: "+63", CN: "+86", NG: "+234",
+};
+// Time zone -> dialling code (visitors planning from home).
+const TZ_CC: [RegExp, string][] = [
+  [/^Europe\/(London|Guernsey|Jersey|Isle_of_Man)$/, "+44"], [/^Europe\/Dublin$/, "+353"], [/^Europe\/Berlin$/, "+49"],
+  [/^Europe\/Paris$/, "+33"], [/^Europe\/Rome$/, "+39"], [/^(Europe\/Madrid|Atlantic\/Canary)$/, "+34"],
+  [/^Europe\/Amsterdam$/, "+31"], [/^Europe\/Brussels$/, "+32"], [/^Europe\/Zurich$/, "+41"], [/^Europe\/Vienna$/, "+43"],
+  [/^(Europe\/Lisbon|Atlantic\/(Madeira|Azores))$/, "+351"], [/^Europe\/Stockholm$/, "+46"], [/^Europe\/Oslo$/, "+47"],
+  [/^Europe\/Copenhagen$/, "+45"], [/^Europe\/Helsinki$/, "+358"], [/^Europe\/Warsaw$/, "+48"], [/^Europe\/Prague$/, "+420"],
+  [/^Europe\/Moscow$/, "+7"], [/^America\/(?!Mexico|Sao|Argentina|Bogota|Lima|Santiago|Caracas)/, "+1"],
+  [/^Australia\//, "+61"], [/^Pacific\/Auckland$/, "+64"], [/^Asia\/(Kolkata|Calcutta)$/, "+91"], [/^Asia\/Karachi$/, "+92"],
+  [/^Asia\/Riyadh$/, "+966"], [/^Asia\/Qatar$/, "+974"], [/^Asia\/Kuwait$/, "+965"], [/^Asia\/Muscat$/, "+968"],
+  [/^Asia\/Bahrain$/, "+973"], [/^Asia\/Dhaka$/, "+880"], [/^Asia\/Colombo$/, "+94"], [/^Asia\/Manila$/, "+63"],
+  [/^Asia\/Shanghai$/, "+86"], [/^Africa\/Cairo$/, "+20"], [/^(Europe|Asia)\/Istanbul$/, "+90"], [/^Africa\/Lagos$/, "+234"],
+];
+// Language regions too generic to trust on their own (many UAE phones are set to en-US).
+const WEAK_REGIONS = new Set(["US", "AE"]);
+
+/** Best guess of the visitor's own dialling code. Tourists already in Dubai have a Dubai time zone,
+ *  so for them the browser language region (e.g. en-GB, de-DE) decides. */
+function guessCC(): string {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    const regions = (navigator.languages || [navigator.language]).map((l) => (l.split("-")[1] || "").toUpperCase()).filter(Boolean);
+    if (tz === "Asia/Dubai") {
+      const strong = regions.find((r) => REGION_CC[r] && !WEAK_REGIONS.has(r));
+      return strong ? REGION_CC[strong] : "+971";
+    }
+    const byTz = TZ_CC.find(([re]) => re.test(tz));
+    if (byTz) return byTz[1];
+    const byLang = regions.find((r) => REGION_CC[r]);
+    if (byLang) return REGION_CC[byLang];
+  } catch {}
+  return "+971";
+}
+
+const PHONE_PLACEHOLDER: Record<string, string> = { "+971": "50 123 4567", "+44": "7400 123456", "+1": "201 555 0123", "+49": "151 23456789", "+33": "6 12 34 56 78" };
+
+type ReplyVia = "whatsapp" | "email" | "call";
+const REPLY_OPTIONS: { v: ReplyVia; l: string }[] = [
+  { v: "whatsapp", l: "WhatsApp" }, { v: "email", l: "Email" }, { v: "call", l: "Call / SMS" },
+];
+const SUBMIT_LABEL: Record<ReplyVia, string> = { whatsapp: "Get my price on WhatsApp", email: "Get my price by email", call: "Get my price" };
 
 const iso = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const addDays = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
@@ -38,6 +92,9 @@ export default function LeadForm({ id = "lead-form", title = "Check availability
   const [date, setDate] = useState("");
   const [adults, setAdults] = useState(2);
   const [children, setChildren] = useState(0);
+  const [cc, setCc] = useState("+971");
+  const [reply, setReply] = useState<ReplyVia>("whatsapp");
+  const [intl, setIntl] = useState(false);
   const startedAt = useRef<number>(0);
   const dateRef = useRef<HTMLInputElement>(null);
   const pkgRef = useRef<HTMLSelectElement>(null);
@@ -48,7 +105,10 @@ export default function LeadForm({ id = "lead-form", title = "Check availability
   useEffect(() => {
     setQuick([{ l: "Today", v: addDays(0) }, { l: "Tomorrow", v: addDays(1) }, { l: dayLabel(2), v: addDays(2) }]);
     setMinDate(addDays(0));
+    setCc(guessCC());
+    setIntl(isIntl());
   }, []);
+  const packageOptions = intl ? FORM_PACKAGE_OPTIONS.filter((o) => !BUDGET_IDS.includes(o.id)) : FORM_PACKAGE_OPTIONS;
   const pkg = packageById(pkgId);
   const estimate = pkg ? (pkg.unit === "vehicle" ? pkg.price : pkg.price * (adults + children)) : 0;
 
@@ -72,7 +132,7 @@ export default function LeadForm({ id = "lead-form", title = "Check availability
     const fd = new FormData(f);
     const local = String(fd.get("phone_local") || "").replace(/[^\d]/g, "").replace(/^0+/, "");
     const phone = `${fd.get("cc")}${local}`;
-    if (local.length < 6 || local.length > 13) { setError("Please enter a valid WhatsApp number."); return; }
+    if (local.length < 6 || local.length > 13) { setError(`Please enter a valid ${reply === "whatsapp" ? "WhatsApp" : "phone"} number.`); return; }
     const leadId = crypto.randomUUID();
     const payload = {
       lead_id: leadId,
@@ -82,6 +142,7 @@ export default function LeadForm({ id = "lead-form", title = "Check availability
       package: pkgId, date, adults, children,
       pickup: String(fd.get("pickup") || "").trim(),
       addon: String(fd.get("addon") || ""),
+      reply_via: reply,
       company: String(fd.get("company") || ""), // honeypot
       elapsed_ms: startedAt.current ? Date.now() - startedAt.current : 0,
       attribution: readAttribution(),
@@ -95,7 +156,7 @@ export default function LeadForm({ id = "lead-form", title = "Check availability
         data = (await res.json().catch(() => ({}))) as typeof data;
         if (!res.ok || !data.ok) throw new Error(data.error || "Something went wrong");
       }
-      sessionStorage.setItem("msu_lead", JSON.stringify({ lead_id: leadId, name: payload.name, phone, email: payload.email, package: pkgId, date, adults, children, pickup: payload.pickup, value: data.value || estimate }));
+      sessionStorage.setItem("msu_lead", JSON.stringify({ lead_id: leadId, name: payload.name, phone, email: payload.email, package: pkgId, date, adults, children, pickup: payload.pickup, reply_via: reply, value: data.value || estimate }));
       location.href = asset("/thank-you");
     } catch (err) {
       setBusy(false);
@@ -119,7 +180,7 @@ export default function LeadForm({ id = "lead-form", title = "Check availability
           <span>Choose your safari</span>
           <select ref={pkgRef} name="package" required value={pkgId} onChange={(e) => setPkgId(e.target.value)}>
             <option value="" disabled>Select a package</option>
-            {FORM_PACKAGE_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+            {packageOptions.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
           </select>
         </label>
 
@@ -158,17 +219,25 @@ export default function LeadForm({ id = "lead-form", title = "Check availability
 
       <fieldset hidden={step !== 2}>
         <p className="almost">Almost done! Where should we send your price?</p>
+        <div className="fl">
+          <span>Reply to me by</span>
+          <div className="reply" role="radiogroup" aria-label="Reply to me by">
+            {REPLY_OPTIONS.map((o) => (
+              <button key={o.v} type="button" role="radio" aria-checked={reply === o.v} className={`chip ${reply === o.v ? "on" : ""}`} onClick={() => { setReply(o.v); setError(""); }}>{o.l}</button>
+            ))}
+          </div>
+        </div>
         <label className="fl">
           <span>Full name</span>
           <input name="name" autoComplete="name" required={step === 2} maxLength={80} placeholder="e.g. Sarah Ahmed" />
         </label>
         <label className="fl">
-          <span>WhatsApp number</span>
+          <span>{reply === "whatsapp" ? "WhatsApp number" : "Phone number"}</span>
           <div className="phone">
-            <select name="cc" defaultValue="+971" aria-label="Country code">
+            <select name="cc" value={cc} onChange={(e) => setCc(e.target.value)} aria-label="Country code">
               {COUNTRY_CODES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
-            <input name="phone_local" type="tel" autoComplete="tel-national" inputMode="tel" required={step === 2} placeholder="50 123 4567" />
+            <input name="phone_local" type="tel" autoComplete="tel-national" inputMode="tel" required={step === 2} placeholder={PHONE_PLACEHOLDER[cc] || "Phone number"} />
           </div>
         </label>
         <label className="fl">
@@ -177,8 +246,8 @@ export default function LeadForm({ id = "lead-form", title = "Check availability
         </label>
         <div className="row">
           <label className="fl">
-            <span>Email <em>(optional)</em></span>
-            <input name="email" type="email" autoComplete="email" maxLength={120} placeholder="you@email.com" />
+            <span>Email {reply !== "email" && <em>(optional)</em>}</span>
+            <input name="email" type="email" autoComplete="email" maxLength={120} required={step === 2 && reply === "email"} placeholder="you@email.com" />
           </label>
           <label className="fl">
             <span>Add-on</span>
@@ -190,7 +259,7 @@ export default function LeadForm({ id = "lead-form", title = "Check availability
         </div>
         <input name="company" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
         <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy}>
-          {busy ? "Sending…" : <>Get my price on WhatsApp <Icon name="arrow" /></>}
+          {busy ? "Sending…" : <>{SUBMIT_LABEL[reply]} <Icon name="arrow" /></>}
         </button>
         <button type="button" className="link-back" onClick={() => setStep(1)}>← Change safari or date</button>
       </fieldset>

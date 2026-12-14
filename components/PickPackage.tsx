@@ -2,11 +2,13 @@
 import { pushDL } from "@/lib/tracking";
 
 /** Preselects a package in the main form and scrolls to it. */
-export default function PickPackage({ id, children, className = "btn btn-primary" }: { id: string; children: React.ReactNode; className?: string }) {
+export default function PickPackage({ id, children, className = "btn btn-primary", budget, style }: { id: string; children: React.ReactNode; className?: string; budget?: boolean; style?: React.CSSProperties }) {
   return (
     <button
       type="button"
       className={className}
+      data-budget={budget ? "" : undefined}
+      style={style}
       onClick={() => {
         const sel = document.querySelector<HTMLSelectElement>("#lead-form select[name=package]");
         if (sel && id) {

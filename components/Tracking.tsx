@@ -15,8 +15,10 @@ export default function Tracking() {
       const kind = href.includes("wa.me") || href.includes("whatsapp.com") ? "whatsapp" : href.startsWith("tel:") ? "phone" : "";
       if (!kind) return;
       pushDL({ event: `${kind}_click`, click_location: a.dataset.loc || "unknown" });
-      // Google Ads secondary conversion; counted once per click by the action's "Count: One" setting
-      if (SITE.adsClickLabel && !IS_PREVIEW && window.gtag) {
+      // Google Ads secondary conversion; counted once per click by the action's "Count: One" setting.
+      // Not on the thank-you page: that visitor is already counted as a lead, so a second
+      // conversion there would only inflate "All conversions".
+      if (SITE.adsClickLabel && !IS_PREVIEW && window.gtag && a.dataset.loc !== "thank_you") {
         window.gtag("event", "conversion", { send_to: `${SITE.adsId}/${SITE.adsClickLabel}`, value: 10, currency: SITE.currency });
       }
     };

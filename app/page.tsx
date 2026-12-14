@@ -6,6 +6,13 @@ import HeroHeadline from "@/components/HeroHeadline";
 import { CHOOSER, COMPARE, FAQ, GUEST_PHOTOS, JOURNEY, PACKAGES, REVIEWS, SITE, WHY, packageById } from "@/lib/site";
 import { waLink } from "@/lib/tracking";
 import { asset, IS_PREVIEW } from "@/lib/asset";
+import { BUDGET_IDS, INTL_ORDER, usd } from "@/lib/market";
+
+// Intl mode (?m=intl): budget packages are hidden via [data-budget] and the rest reordered via --o (see globals.css).
+const intlOrder = (id: string) => ({ "--o": INTL_ORDER.includes(id) ? INTL_ORDER.indexOf(id) : INTL_ORDER.length } as React.CSSProperties);
+const RatingText = () => SITE.googleRating
+  ? <><strong>{SITE.googleRating.score.toFixed(1)}</strong>&nbsp;· {SITE.googleRating.count.toLocaleString("en")} Google reviews</>
+  : <>Loved by guests on Google</>;
 
 const WA_TEXT = "Hi Maverick Safari! I'd like the price for a desert safari.";
 const Stars = () => (
@@ -48,7 +55,7 @@ export default function Home() {
           </div>
           <div className="wrap hero-in">
             <div className="hero-copy">
-              <div className="rating-chip"><Stars /> <span>Loved by guests on Google</span></div>
+              <div className="rating-chip"><Stars /> <span><RatingText /></span></div>
               <HeroHeadline />
               <ul className="hero-points">
                 <li><Icon name="check" /> Pickup from Dubai, Sharjah &amp; Ajman</li>
@@ -86,7 +93,7 @@ export default function Home() {
             </div>
             <div className="pkgs">
               {PACKAGES.map((p) => (
-                <article key={p.id} className={`pkg ${p.id === "vip" ? "pkg-hot" : ""}`}>
+                <article key={p.id} className={`pkg ${p.id === "vip" ? "pkg-hot" : ""}`} data-budget={BUDGET_IDS.includes(p.id) ? "" : undefined} style={intlOrder(p.id)}>
                   <div className="pkg-img">
                     <img src={p.img} alt={p.name} loading="lazy" width={480} height={360} />
                     {p.tag && <span className="pkg-tag">{p.tag}</span>}
@@ -97,7 +104,7 @@ export default function Home() {
                     <p className="pkg-blurb">{p.blurb}</p>
                     <ul>{p.includes.map((i) => <li key={i}><Icon name="check" size={16} /> {i}</li>)}</ul>
                     <div className="pkg-foot">
-                      <p className="pkg-price"><small>from</small><span>AED {p.price}<small> / {p.unit}</small></span></p>
+                      <p className="pkg-price"><small>from</small><span>AED {p.price}<small> / {p.unit}</small></span><small className="usd">≈ US${usd(p.price)}</small></p>
                       <PickPackage id={p.id} className="btn btn-primary btn-sm">Check dates</PickPackage>
                     </div>
                   </div>
@@ -119,7 +126,7 @@ export default function Home() {
               {CHOOSER.map((c) => {
                 const p = packageById(c.pick)!;
                 return (
-                  <PickPackage key={c.who} id={c.pick} className="choose">
+                  <PickPackage key={c.who} id={c.pick} className="choose" budget={BUDGET_IDS.includes(c.pick)} style={intlOrder(c.pick)}>
                     <span className="choose-who">{c.who}</span>
                     <span className="choose-pick">{p.name} <em>from AED {p.price}</em></span>
                     <span className="choose-why">{c.why}</span>
@@ -191,7 +198,9 @@ export default function Home() {
             <div className="sec-head">
               <p className="kicker">Real guests, real reviews</p>
               <h2>Loved by travelers from around the world</h2>
-              <p className="g-line"><Stars /> Verified reviews from Google</p>
+              <p className="g-line"><Stars /> {SITE.googleRating?.url
+                ? <a href={SITE.googleRating.url} target="_blank" rel="noopener"><RatingText /></a>
+                : SITE.googleRating ? <RatingText /> : "Verified reviews from Google"}</p>
             </div>
             <div className="reviews">
               {REVIEWS.map((r) => (
@@ -204,7 +213,8 @@ export default function Home() {
             </div>
           </div>
           <div className="guest-strip" aria-label="Guest photos">
-            {[...GUEST_PHOTOS, ...GUEST_PHOTOS].map((g, i) => <img key={i} src={asset(`/img/${g}.webp`)} alt="Maverick guests in the desert" loading="lazy" width={220} height={290} />)}
+            {/* The list is repeated for the scrolling strip; the copy is hidden from screen readers. */}
+            {[...GUEST_PHOTOS, ...GUEST_PHOTOS].map((g, i) => <img key={i} src={asset(`/img/${g.img}.webp`)} alt={i < GUEST_PHOTOS.length ? g.alt : ""} aria-hidden={i < GUEST_PHOTOS.length ? undefined : true} loading="lazy" width={220} height={290} />)}
           </div>
         </section>
 

@@ -4,7 +4,7 @@ import { SITE, packageById } from "@/lib/site";
 import { pushDL, waLink } from "@/lib/tracking";
 import { asset, IS_PREVIEW } from "@/lib/asset";
 
-type Lead = { lead_id: string; name: string; phone: string; email?: string; package: string; date: string; adults: number; children: number; pickup?: string; value?: number };
+type Lead = { lead_id: string; name: string; phone: string; email?: string; package: string; date: string; adults: number; children: number; pickup?: string; reply_via?: "whatsapp" | "email" | "call"; value?: number };
 
 export default function ThankYou() {
   const [lead, setLead] = useState<Lead | null>(null);
@@ -57,7 +57,7 @@ export default function ThankYou() {
         <img src={asset("/img/logo-320.webp")} alt={SITE.brand} width={200} height={57} className="ty-logo" />
         <div className="ty-check" aria-hidden="true">✓</div>
         <h1>{first ? `Thanks ${first}, we've got your request!` : "Thanks, we've got your request!"}</h1>
-        <p className="lead-p">Our team is checking availability now and will send your <strong>price and pickup time on WhatsApp</strong> shortly.</p>
+        <p className="lead-p">Our team is checking availability now and will send your <strong>price and pickup time {lead?.reply_via === "email" ? "by email" : lead?.reply_via === "call" ? "by phone or SMS" : "on WhatsApp"}</strong> shortly.</p>
         {lead && (
           <ul className="ty-summary">
             <li><span>Safari</span><strong>{pkg?.name || "Help me choose"}</strong></li>

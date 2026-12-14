@@ -21,6 +21,9 @@ Ad click (gclid/UTMs saved in a 90-day cookie)
 | `lib/tracking.ts`, `components/Tracking.tsx` | Click-ID/UTM capture, WhatsApp/phone click events |
 | `functions/api/lead.ts` | Server function → GHL API (field IDs + package prices at the top) |
 | `wrangler.toml` | Cloudflare settings (location, pipeline, stage IDs) |
+| `components/ConsentBanner.tsx`, `lib/consent.ts`, `functions/api/geo.ts` | Cookie banner for EEA/UK/CH visitors (Consent Mode v2) |
+| `lib/market.ts`, `components/MarketMode.tsx` | International mode (`?m=intl`) for US/European traffic |
+| `docs/google-ads/PMAX-PLAN.md`, `pmax-assets.csv` | Performance Max plan and ready-to-paste assets |
 
 If you change a price in `lib/site.ts`, change it in `functions/api/lead.ts` too (used for the opportunity value).
 
@@ -85,3 +88,27 @@ Add `?pkg=<id>` to an ad group's final URL: the headline changes to match and th
 | Self-drive safari | `https://book.mavericksafariuae.com/?pkg=self-drive` |
 
 Turn on auto-tagging in Google Ads so every click carries a `gclid`.
+
+### International mode (`&m=intl`)
+Add `m=intl` to the final URLs of campaigns aimed at US/European travellers (e.g. `/?pkg=private&m=intl`).
+The page then hides the Basic Bus and Self-Drive packages (cards, "help me choose" cards and form options),
+lists Private → VIP → Overnight first and shows "≈ US$" next to AED prices (AED is pegged at 3.6725).
+The mode lasts for the browser session. Leads from it get the GHL tag `market-intl`.
+
+## Contact preference
+Step 2 of the form asks "Reply to me by: WhatsApp / Email / Call / SMS" (email becomes required when chosen).
+GHL gets the tag `reply-whatsapp`, `reply-email` or `reply-call` and a "Reply by" line in the note.
+**Set up GHL workflows** so `reply-email` leads get an email instead of the WhatsApp template.
+The country code is pre-selected from the visitor's time zone and browser language (tourists already in
+Dubai are matched by language, e.g. en-GB → +44).
+
+## Google rating
+Fill in `SITE.googleRating` in `lib/site.ts` (`{ score, count, url }`) with the numbers from your Google Business
+Profile to show "4.9 · 612 Google reviews" in the hero and reviews section. Only use real numbers.
+
+## Cookie consent (EEA, UK, Switzerland)
+Consent Mode v2 defaults ads/analytics storage to *denied* for EEA/UK/CH visitors. `ConsentBanner` shows only to
+them (country from `/api/geo`, which uses Cloudflare's geolocation; falls back to a European time zone) and sends
+`gtag('consent','update', …)` on Accept/Reject. The choice is kept in `localStorage` (`msu_consent`) and re-applied in
+the `<head>` script on every page, so the thank-you conversion carries it. Preview the banner anywhere with `?consent=show`.
+Without this, Google Ads received no cookie-based conversions or enhanced conversions from European visitors.
