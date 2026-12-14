@@ -4,18 +4,20 @@
 
 ---
 
-## 1. Why your Search campaign brings the wrong audience (confirmed in the repo)
+## 1. Why your Search campaign brings the wrong audience
 
-I reviewed the landing-page repo (`alic9350-debug/safari-desert`), including your Search campaign plan in `docs/google-ads/CAMPAIGN-PLAN.md`. It shows exactly where the South Asian traffic comes from:
+Your live Search campaign targets **Dubai only, with the "Presence" setting**. That's correct, but it means the ads reach *everyone physically in Dubai*. Most of Dubai's population is South Asian expat residents, and India and Pakistan are also among Dubai's biggest visitor markets. Location settings alone can't separate a Western tourist from a resident or a regional visitor standing in the same city.
 
-| Cause | Where | Fix |
-|---|---|---|
-| **The "Pre-Trip Source Markets" campaign targets India**, plus Saudi Arabia, Kuwait, Qatar and Russia, alongside the UK, Germany, France, Italy and the USA | `CAMPAIGN-PLAN.md` §3, "Locations" | Remove India, Saudi Arabia, Kuwait, Qatar and Russia. Keep the US, UK and Western/Northern Europe (the same list as Campaign A in section 3 below). |
-| **The "UAE In-Destination" campaign targets the whole UAE.** The UAE's population is mostly South Asian expat residents, and Search can't tell a resident from a tourist. | `CAMPAIGN-PLAN.md` §3 | Swap the whole-country target for **radius pins on the tourist hotel zones** (section 3 below). If cutting the volume feels too risky, at least test it in a duplicate campaign. |
-| **The "Desert Safari Price – Budget" ad group** bids on *cheap / budget / deals / offers* keywords, with "From AED 55" and "Cheap Desert Safari Dubai" headlines and a "Budget Bus Safari" sitelink | `CAMPAIGN-PLAN.md` §4–6 | This is the price-shopper magnet. Pause it, or cut its budget hard. Remove the Budget Bus sitelink and price row from both campaigns. |
-| **"All languages"** | `CAMPAIGN-PLAN.md` §3 | Moot for Search now (Google removed language targeting in Sept 2026), but set specific languages for PMax (section 3). |
+(Note: the Search plan in the repo, `docs/google-ads/CAMPAIGN-PLAN.md`, describes a second "Pre-Trip" campaign targeting India and other countries. Your live account doesn't run it, so it isn't the cause.)
 
-The plan already uses the **"Presence"** location option, which is good. Confirm in the account that the live campaigns match the plan.
+The levers that do work, and are policy-safe:
+
+| Lever | How |
+|---|---|
+| **Where** | Radius pins on the high-end hotel zones (Palm, Marina/JBR, Downtown, Jumeirah Beach Road) instead of the whole city, plus a separate campaign for travellers still at home in the US and Europe (section 3) |
+| **What you offer** | Lead with Private, VIP and Overnight, and keep "cheapest / AED 45 / bus" out of ads aimed at this audience. The page's `&m=intl` mode does the same on the landing page. |
+| **How you bid** | Value-based bidding on the lead value (the estimated package price), then on real *Booking Confirmed* revenue, so Google chases high-value bookings rather than cheap leads (section 5) |
+| **Who Google looks for** | Audience signals built on Western travel behaviour: GetYourGuide/Viator/TripAdvisor browsers, luxury and adventure travellers, honeymooners (section 3) |
 
 > ⚠️ **Policy note:** Google can't target by nationality; ethnic origin is a restricted category. Don't write ad text that says who is or isn't welcome; that breaches Google policy and UAE anti-discrimination law. Steer through **geography, offer, creative and value-based bidding**, as above.
 
@@ -30,7 +32,7 @@ The plan already uses the **"Presence"** location option, which is good. Confirm
 - **Message match.** `?pkg=<id>` swaps the H1 and preselects the package (`components/HeroHeadline.tsx`). The PMax final URLs below use it.
 - **Fast page.** About 1.2 s LCP on mobile in my test.
 
-**What to fix** (status after the code changes on branch `claude/pmax-intl-fixes-1797270127`):
+**What to fix** (status: code fixes are live since 14 Dec 2026):
 
 | Priority | Issue | Where in code | Fix |
 |---|---|---|---|

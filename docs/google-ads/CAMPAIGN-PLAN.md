@@ -1,6 +1,6 @@
 # Google Ads Search campaign — Maverick Safari UAE
 
-> **Update (Dec 2026):** to reach US and European travellers, Campaign B's locations below were narrowed to the US, the UK and Western/Northern Europe (India, Saudi Arabia, Kuwait, Qatar and Russia removed). Consider pausing the *Desert Safari Price – Budget* ad group and swapping Campaign A's whole-UAE target for the hotel-zone radius pins. The Performance Max plan and assets are in [`PMAX-PLAN.md`](PMAX-PLAN.md) and [`pmax-assets.csv`](pmax-assets.csv).
+> **Update (Dec 2026):** the live account runs only Campaign A, targeting **Dubai with "Presence"**. Campaign B (Pre-Trip Source Markets) is not running. If it is ever launched, use the narrowed US/UK/Europe location list below; the original list included India, Saudi Arabia, Kuwait, Qatar and Russia. Reaching US and European travellers is covered by the Performance Max plan: hotel-zone radius pins, `&m=intl` landing URLs and value-based bidding. See [`PMAX-PLAN.md`](PMAX-PLAN.md) and [`pmax-assets.csv`](pmax-assets.csv).
 
 Built for `book.mavericksafariuae.com`. Import files in this folder: `editor-keywords.csv`, `editor-ads.csv`, `editor-negatives.csv` (Google Ads Editor → Account → Import → From file). All headlines ≤30, descriptions ≤90, paths ≤15, assets within limits (validated).
 
