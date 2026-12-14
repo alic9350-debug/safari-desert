@@ -216,6 +216,7 @@ h3 { font-size: 1.15rem; letter-spacing: -0.01em; }
 .reviews { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
 .review { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 22px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--sh-1); }
 .review blockquote { margin: 0; flex: 1; font-size: .98rem; }
+.review .tr { display: block; margin-top: 8px; color: var(--muted); font-size: .84rem; }
 .review figcaption { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; font-weight: 700; font-size: .92rem; }
 .review figcaption small { grid-column: 2; color: var(--muted); font-weight: 500; font-size: .78rem; }
 .av { grid-row: span 2; width: 38px; height: 38px; border-radius: 50%; background: var(--sunset); color: #fff; display: grid; place-items: center; font-weight: 800; }
@@ -326,7 +327,9 @@ h3 { font-size: 1.15rem; letter-spacing: -0.01em; }
 /* ---------- International mode (?m=intl, see lib/market.ts) ---------- */
 .usd { display: none; }
 .m-intl .usd { display: block; }
-.m-intl [data-budget] { display: none !important; }
+.m-intl [data-budget], .m-intl .intl-hide { display: none !important; }
+.intl-only { display: none !important; }
+.m-intl .intl-only { display: flex !important; }
 .m-intl .pkgs > *, .m-intl .chooser > * { order: var(--o, 99); }
 
 /* ---------- Cookie consent (EEA/UK/CH only) ---------- */

@@ -78,7 +78,8 @@ export default function Home() {
           <div className="wrap trust-in">
             <div><Icon name="shield" size={22} /><span><strong>DTCM-certified</strong> drivers</span></div>
             <div><Icon name="car" size={22} /><span><strong>Insured</strong> roll-caged 4x4s</span></div>
-            <div><Icon name="leaf" size={22} /><span><strong>100% halal</strong> BBQ buffet</span></div>
+            <div className="intl-hide"><Icon name="leaf" size={22} /><span><strong>100% halal</strong> BBQ buffet</span></div>
+            <div className="intl-only"><Icon name="clock" size={22} /><span><strong>Flexible</strong> changes &amp; cancellation (24 h notice)</span></div>
             <div><Icon name="users" size={22} /><span><strong>Direct operator</strong>, not a reseller</span></div>
           </div>
         </section>
@@ -206,7 +207,7 @@ export default function Home() {
               {REVIEWS.map((r) => (
                 <figure key={r.name} className="review">
                   <Stars />
-                  <blockquote>“{r.text}”</blockquote>
+                  <blockquote>“{r.text}”{r.translation && <small className="tr">“{r.translation}” (translation)</small>}</blockquote>
                   <figcaption><span className="av">{r.name[0]}</span>{r.name}<small>Google review</small></figcaption>
                 </figure>
               ))}

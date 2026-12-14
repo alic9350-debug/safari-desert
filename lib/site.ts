@@ -122,11 +122,13 @@ export function packageById(id: string) {
   return PACKAGES.find((p) => p.id === id);
 }
 
-export const REVIEWS = [
-  { name: "Rushikesh G.", text: "Good desert safari experience in Dubai with pick and drop from hotel. Economical prices which are worth the experience." },
+// Real Google reviews (as shown by the Trustindex widget on mavericksafariuae.com). Only add genuine reviews.
+// `translation` shows an English version under a non-English review.
+export const REVIEWS: { name: string; text: string; translation?: string }[] = [
   { name: "Shane P.", text: "Highly recommended! We enjoyed, till our next travel." },
+  { name: "Alexis Z.", text: "Gracias por este gran día! Nos ha encantado!", translation: "Thank you for this great day! We loved it!" },
   { name: "Bill H.", text: "Very interesting scenes. And fair pricing. Good customer care." },
-  { name: "Alexis Z.", text: "Gracias por este gran día! Nos ha encantado!" },
+  { name: "Neric A.", text: "Mi experiencia fue muy buena lo volveria a repetir", translation: "My experience was very good, I would do it again." },
 ];
 
 export const WHY = [
@@ -137,10 +139,11 @@ export const WHY = [
 ];
 
 export const FAQ = [
+  { q: "Can I change or cancel my booking?", a: "Yes, plans change. Message us on WhatsApp at least 24 hours before your pickup time and we'll change or cancel your booking." },
   { q: "How fast will I get my price and pickup time?", a: "Usually within minutes during working hours. Our team confirms your package, total price and exact pickup time on WhatsApp." },
   { q: "Where do you pick up from?", a: "Premium 4x4, VIP and private safaris include door-to-door pickup from hotels and residences in Dubai, Sharjah and Ajman. Budget packages use shared meeting points." },
   { q: "Is dune bashing safe for kids or elderly guests?", a: "Dune bashing isn't recommended for pregnant women, infants under 3, or guests with back or heart conditions. We offer private soft-drive and direct-to-camp options so everyone can enjoy the camp." },
-  { q: "Is the food halal? Do you have vegetarian options?", a: "Yes. All BBQ buffets are 100% halal, with a wide selection of vegetarian dishes. Tell us about allergies when booking." },
+  { q: "Do you have vegetarian options? Can you handle allergies?", a: "Yes. The BBQ buffet includes a wide selection of vegetarian dishes, and all food is 100% halal. Tell us about any allergies or dietary needs when you book." },
   { q: "Are quad bikes and dune buggies included?", a: "Camel rides, sandboarding and camp entertainment are included. Quad bikes (from AED 150) and dune buggies are optional add-ons." },
   { q: "What should I wear?", a: "Loose, comfortable clothes and sandals or sneakers. From November to March, bring a light jacket — the desert gets cool after sunset." },
 ];
@@ -160,7 +163,7 @@ export const JOURNEY = [
   { t: "4x4 dune bashing on the red dunes", d: "Veteran DTCM-certified drivers. Soft-drive available on private tours.", img: asset("/img/dune.webp") },
   { t: "Sandboarding & golden-hour photos", d: "The best sunset spot in the Lahbab desert.", img: asset("/img/g1.webp") },
   { t: "Camel ride, henna & Arabic coffee", d: "Welcome to camp with traditional hospitality.", img: asset("/img/camel.webp") },
-  { t: "BBQ buffet & live shows", d: "100% halal grill, veg options, Tanoura, belly dance & fire show.", img: asset("/img/show.webp") },
+  { t: "BBQ buffet & live shows", d: "Grill with vegetarian options (100% halal), Tanoura, belly dance & fire show.", img: asset("/img/show.webp") },
   { t: "Safe drop-off, memories for life", d: "Relax on the drive back to your hotel with photos you'll treasure.", img: asset("/img/family.webp") },
 ];
 
